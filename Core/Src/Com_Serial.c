@@ -88,15 +88,6 @@ uint8_t TAKEDONE[8] =   {"TAKEDONE"};
 
 //uint8_t AGVOK[AGV_Reg_Count]  = {"AGVOK"};
 
-
-// Testing
-//uint8_t PROCESS1[6] = {"PRO1  "};
-//uint8_t PROCESS2[6] = {"PRO2  "};
-//uint8_t PROCESS3[6] = {"PRO3  "};
-//uint8_t PROCESS4[6] = {"PRO4  "};
-//uint8_t PROCESS5[6] = {"PRO5  "};
-//uint8_t PROCESS6[6] = {"PRO6  "};
-
 //MCU
 uint8_t RDY1[4] = {"RDY1"};   // 1 Ready
 
