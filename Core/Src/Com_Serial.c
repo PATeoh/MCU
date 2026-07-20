@@ -29,7 +29,7 @@ extern uint8_t Tx1_Flag, Tx2_Flag, Tx3_Flag, Tx4_Flag, Tx6_Flag;
 extern uint8_t Rx1_Flag, Rx2_Flag, Rx3_Flag, Rx4_Flag, Rx6_Flag;
 
 uint8_t flag, take_flag;
-uint8_t s1_on, s2_on, s3_on, s4_on, s5_on;
+uint8_t s1_on, s2_on, s3_on, s4_on, s5_on = 0;
 uint8_t v1_on, v2_on, v3_on, v4_on = 1;
 uint8_t s6_on = 1;
 
@@ -555,7 +555,7 @@ void COM_RCV()
 		flag=Mem_Compare_Byte(Com4_Buffer, NOER, PLC_State);   // Check AGV Reply
 		if(flag==1)
 		{
-			HAL_UART_Transmit(&huart6, (uint8_t*)"<ERCL>", 6, 100);
+			//HAL_UART_Transmit(&huart6, (uint8_t*)"<ERCL>", 6, 100);
 			flag=0;
 		}
 
@@ -564,7 +564,7 @@ void COM_RCV()
 
 
 		//		  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_15,SET);  //set to enable TTL-485 Chip, for transmission
-		HAL_UART_Transmit(&huart4, Com4_Buffer, Com4_ByteCnt, 0xFFFF);
+		//HAL_UART_Transmit(&huart4, Com4_Buffer, Com4_ByteCnt, 0xFFFF);
 		//		  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_15,RESET);  //set to enable TTL-485 Chip, for transmission
 
 
@@ -665,7 +665,7 @@ void COM_RCV()
 		if(flag==1)
 		{
 			HAL_UART_Transmit(&huart4, (uint8_t*)"TPASS\r\n", 7, 100);
-			HAL_UART_Transmit(&huart6, (uint8_t*)"TPASS\r\n", 7, 100);
+			//HAL_UART_Transmit(&huart6, (uint8_t*)"TPASS\r\n", 7, 100);
 			//AGV_Send_Pass1_Flag=1;     // Clear When AGV Reply AGV_OK Reset To= 0
 			flag=0;
 		}
@@ -674,7 +674,7 @@ void COM_RCV()
 		if(flag==1)
 		{
 			HAL_UART_Transmit(&huart4, (uint8_t*)"TFAIL\r\n", 7, 100);
-			HAL_UART_Transmit(&huart6, (uint8_t*)"TFAIL\r\n", 7, 100);
+			//HAL_UART_Transmit(&huart6, (uint8_t*)"TFAIL\r\n", 7, 100);
 			//AGV_Send_Fail1_Flag=1;
 			flag=0;
 		}
@@ -696,7 +696,7 @@ void COM_RCV()
 		if(flag==1)
 		{
 			HAL_UART_Transmit(&huart4, (uint8_t*)"BPASS\r\n", 7, 100);
-			HAL_UART_Transmit(&huart6, (uint8_t*)"BPASS\r\n", 7, 100);
+			//HAL_UART_Transmit(&huart6, (uint8_t*)"BPASS\r\n", 7, 100);
 			//AGV_Send_Pass2_Flag=1;
 			flag=0;
 		}
@@ -705,7 +705,7 @@ void COM_RCV()
 		if(flag==1)
 		{
 			HAL_UART_Transmit(&huart4, (uint8_t*)"BFAIL\r\n", 7, 100);
-			HAL_UART_Transmit(&huart6, (uint8_t*)"BFAIL\r\n", 7, 100);
+			//HAL_UART_Transmit(&huart6, (uint8_t*)"BFAIL\r\n", 7, 100);
 			//AGV_Send_Fail2_Flag=1;
 			flag=0;
 		}
@@ -1020,73 +1020,203 @@ void COM_RCV()
 
 }
 
+//void Change_Mode(void)
+//{
+//	static uint8_t previous_mode = 0;
+//	uint8_t new_mode = 0;
+//
+//	if (PD4_Mode == GPIO_PIN_RESET &&
+//			s1_on == 0 &&
+//			s2_on == 0 &&
+//			s3_on == 0 &&
+//			s4_on == 0 &&
+//			s5_on == 0)
+//	{
+//		new_mode = 1;
+//	}
+//	else if (PD4_Mode == GPIO_PIN_SET &&
+//			s1_on == 0 &&
+//			s2_on == 0 &&
+//			s3_on == 0 &&
+//			s4_on == 0 &&
+//			s5_on == 0)
+//	{
+//		new_mode = 0;
+//	}
+//	else
+//	{
+//		return;
+//	}
+//
+//	/* Send only when the mode changes */
+//	if (new_mode != previous_mode)
+//	{
+//		AGVMode = new_mode;
+//		previous_mode = new_mode;
+//
+//		if (new_mode == 1)
+//		{
+//			HAL_UART_Transmit(&huart6, AGVM, sizeof(AGVM), 100);
+//			HAL_UART_Transmit(
+//					&huart4,
+//					(uint8_t *)"AGVN\r\n",
+//					6,
+//					100
+//			);
+//			AGVMODE = 1;
+//			PC15_LO;
+//			PC14_LO;
+//			PB1_LO;
+//			PB0_LO;
+//		}
+//		else if (new_mode == 0)
+//		{
+//			HAL_UART_Transmit(&huart6, NAGV, sizeof(NAGV), 100);
+//			HAL_UART_Transmit(
+//					&huart4,
+//					(uint8_t *)"AGVF\r\n",
+//					6,
+//					100
+//			);
+//			AGVMODE = 0;
+//			PC15_LO;
+//			PC14_HI;
+//			PB1_HI;
+//			PB0_HI;
+//		}
+//	}
+//}
+
+
 void Change_Mode(void)
 {
-	static uint8_t previous_mode = 0;
-	uint8_t new_mode = 0;
+    static uint8_t previous_mode = 0;
+    static GPIO_PinState last_pd4_state = GPIO_PIN_SET;
+    static uint32_t pd4_change_time = 0;
 
-	if (PD4_Mode == GPIO_PIN_RESET &&
-			s1_on == 0 &&
-			s2_on == 0 &&
-			s3_on == 0 &&
-			s4_on == 0 &&
-			s5_on == 0)
-	{
-		new_mode = 1;
-	}
-	else if (PD4_Mode == GPIO_PIN_SET &&
-			s1_on == 0 &&
-			s2_on == 0 &&
-			s3_on == 0 &&
-			s4_on == 0 &&
-			s5_on == 0)
-	{
-		new_mode = 0;
-	}
-	else
-	{
-		return;
-	}
+    GPIO_PinState pd4_state;
+    uint8_t new_mode;
+    HAL_StatusTypeDef uart4_status;
 
-	/* Send only when the mode changes */
-	if (new_mode != previous_mode)
-	{
-		AGVMode = new_mode;
-		previous_mode = new_mode;
+    /*
+     * Read PD4 only once.
+     */
+    pd4_state = PD4_Mode;
 
-		if (new_mode == 1)
-		{
-			HAL_UART_Transmit(&huart6, AGVM, sizeof(AGVM), 100);
-			HAL_UART_Transmit(
-					&huart4,
-					(uint8_t *)"AGVN\r\n",
-					6,
-					100
-			);
-			AGVMODE = 1;
-			PC15_LO;
-			PC14_LO;
-			PB1_LO;
-			PB0_LO;
-		}
-		else if (new_mode == 0)
-		{
-			HAL_UART_Transmit(&huart6, NAGV, sizeof(NAGV), 100);
-			HAL_UART_Transmit(
-					&huart4,
-					(uint8_t *)"AGVF\r\n",
-					6,
-					100
-			);
-			AGVMODE = 0;
-			PC15_LO;
-			PC14_HI;
-			PB1_HI;
-			PB0_HI;
-		}
-	}
+    /*
+     * Simple 50 ms button debounce.
+     */
+    if (pd4_state != last_pd4_state)
+    {
+        last_pd4_state = pd4_state;
+        pd4_change_time = HAL_GetTick();
+        return;
+    }
+
+    if ((HAL_GetTick() - pd4_change_time) < 50)
+    {
+        return;
+    }
+
+    /*
+     * Only change mode when all sensors are clear.
+     */
+    if (s1_on != 0 ||
+        s2_on != 0 ||
+        s3_on != 0 ||
+        s4_on != 0 ||
+        s5_on != 0)
+    {
+        return;
+    }
+
+    if (pd4_state == GPIO_PIN_RESET)
+    {
+        new_mode = 1;
+    }
+    else
+    {
+        new_mode = 0;
+    }
+
+    /*
+     * Do nothing if the mode has not changed.
+     */
+    if (new_mode == previous_mode)
+    {
+        return;
+    }
+
+    if (new_mode == 1)
+    {
+        /*
+         * Send AGVN first.
+         */
+        uart4_status = HAL_UART_Transmit(
+            &huart4,
+            (uint8_t *)"AGVN\r\n",
+            6,
+            1000
+        );
+
+        /*
+         * If USART4 failed or was busy, retry on the next loop.
+         */
+        if (uart4_status != HAL_OK)
+        {
+            return;
+        }
+
+        HAL_UART_Transmit(
+            &huart6,
+            AGVM,
+            sizeof(AGVM),
+            1000
+        );
+
+        AGVMode = 1;
+        AGVMODE = 1;
+
+        PC15_LO;
+        PC14_LO;
+        PB1_LO;
+        PB0_LO;
+    }
+    else
+    {
+        uart4_status = HAL_UART_Transmit(
+            &huart4,
+            (uint8_t *)"AGVF\r\n",
+            6,
+            1000
+        );
+
+        if (uart4_status != HAL_OK)
+        {
+            return;
+        }
+
+        HAL_UART_Transmit(
+            &huart6,
+            NAGV,
+            sizeof(NAGV),
+            1000
+        );
+
+        AGVMode = 0;
+        AGVMODE = 0;
+
+        PC15_LO;
+        PC14_HI;
+        PB1_HI;
+        PB0_HI;
+    }
+
+    /*
+     * Update only after USART4 sends successfully.
+     */
+    previous_mode = new_mode;
 }
-
 
 #define    Arr_Count    5
 
@@ -1404,7 +1534,7 @@ void Start_Scan_At_Com3()     // Send To AGV   COM3
 
 void Start_Scan_At_Com4()     // SCANNER 2
 {
-	HAL_UART_Transmit(&huart4, Start_Scan, 5, 0xFFFF);
+	//HAL_UART_Transmit(&huart4, Start_Scan, 5, 0xFFFF);
 }
 
 
@@ -1425,7 +1555,7 @@ void Stop_Scan_At_Com3()     // Send To AGV  COM3
 
 void Stop_Scan_At_Com4()     // SCANNER 2
 {
-	HAL_UART_Transmit(&huart4, Stop_Scan, 4, 0xFFFF);
+	//HAL_UART_Transmit(&huart4, Stop_Scan, 4, 0xFFFF);
 }
 
 
